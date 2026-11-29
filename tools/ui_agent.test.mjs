@@ -687,6 +687,9 @@ function arbeitsplatz(opt) {
       event: { listen: () => Promise.resolve(() => {}) },
     };
   }
+  // Die Tests dieser Datei prüfen die ganze Oberfläche, also „alles“; die Vorgabe „einfach“ (ansicht.js) prüft der Test mit opt.ansichtArt
+  // (opt.ansicht ist schon vergeben: die Antwort der Dateiansicht)
+  w.localStorage.setItem('fyos-agent:ansicht', opt.ansichtArt || 'alles');
   for (const m of lies('chat.html').matchAll(/<script src="([^"]+)"><\/script>/g)) w.eval(lies(m[1]));
   return { w, d: w.document, st, g: (id) => w.document.getElementById(id), schliesse: () => w.close() };
 }
@@ -2362,6 +2365,32 @@ dom('Seite: die Palette nennt Handgriffe und Sitzungen; eine gewählte Sitzung w
     taste('Enter');
     await bis(() => f.g('start').hidden === false);
     assert.equal(f.g('panes').hidden, true);
+  } finally {
+    f.schliesse();
+  }
+});
+
+dom('Seite: die einfache Ansicht ist die Vorgabe; „Mehr zeigen“ (Knopf und Palette) holt alles zurück und die Wahl bleibt', async () => {
+  const f = arbeitsplatz({ ansichtArt: 'einfach' });
+  try {
+    await bis(() => f.d.querySelectorAll('#sitzungsliste .sitzung').length === 2);
+    const A = f.w.__arbeitsplatz;
+    const namen = () => A.palette.zustand().zeilen.map((z) => z.name);
+    assert.equal(f.g('app').dataset.ansicht, 'einfach');
+    assert.equal(f.g('ansichtKnopf').textContent, 'Mehr zeigen');
+    A.palette.oeffne();
+    assert.ok(namen().includes('Tafel Sitzungen'));
+    A.palette.oeffne('> tafel');
+    for (const t of ['Läufe', 'Dateien', 'Wissen', 'Betrieb', 'Konnektoren']) assert.equal(namen().includes(`Tafel ${t}`), false, t);
+    // ohne Suchwort kürzt die Palette die Handgriffe; mit Suchwort steht der Wechsel da
+    A.palette.oeffne('> mehr zeigen');
+    assert.ok(namen().includes('Mehr zeigen'), 'der Wechsel steht auch in der Palette');
+    f.g('ansichtKnopf').click();
+    assert.equal(f.g('app').dataset.ansicht, 'alles');
+    assert.equal(f.g('ansichtKnopf').textContent, 'Einfache Ansicht');
+    assert.equal(f.w.localStorage.getItem('fyos-agent:ansicht'), 'alles');
+    A.palette.oeffne('> einfache ansicht');
+    assert.ok(namen().includes('Einfache Ansicht'));
   } finally {
     f.schliesse();
   }

@@ -124,7 +124,7 @@
    * refs: { schiene, knoepfe: { gespraeche, aufgaben, laeufe, aenderungen? }, tafeln: { gespraeche, aufgaben, laeufe, aenderungen? }, aufgabenMarke, aufgabenLeer,
    *         aufgabenKopf, aufgabenKopfText, aufgabenBalken, aufgabenListe, laeufeMarke, laeufeLeer, laeufeListe, streifen, streifenText, streifenZahl, streifenBalken }
    * opts: { wege, beiSprung(id) (Sitzung oder Verlauf eines Unteragenten öffnen), titelVon(id) → Name der Sitzung oder '', beiStreifen(), jetzt, takt (false: keine Uhr),
-   *         beiTafel(name) (eine Tafel wurde gewählt) }
+   *         beiTafel(name) (eine Tafel wurde gewählt), erlaubt(name) (false: die Ansicht blendet diese Tafel aus) }
    * Rückgabe: { zeige(name), setzeSitzung(id), aufgabenNeu(), laeufeNeu(), ende(), tafel, zustand() }
    */
   function createWerkbank(refs, opts) {
@@ -158,8 +158,10 @@
     }
 
     // --- Schiene ---
+    // Eine Tafel ist zu, wenn der Runner sie nicht anbietet (`hidden`) oder die Ansicht sie ausblendet (ansicht.js, `opts.erlaubt`)
+    const zu = (n) => refs.knoepfe[n].hidden || (typeof opts.erlaubt === 'function' && !opts.erlaubt(n));
     function zeige(name, mitFokus) {
-      if (!TAFELN.includes(name) || refs.knoepfe[name].hidden) name = 'gespraeche';
+      if (!TAFELN.includes(name) || zu(name)) name = 'gespraeche';
       tafel = name;
       for (const n of TAFELN) {
         const an = n === name;
@@ -176,7 +178,7 @@
     }
     for (const n of TAFELN) refs.knoepfe[n].addEventListener('click', () => zeige(n));
     refs.schiene.addEventListener('keydown', (e) => {
-      const sichtbar = TAFELN.filter((n) => !refs.knoepfe[n].hidden);
+      const sichtbar = TAFELN.filter((n) => !zu(n));
       const i = sichtbar.findIndex((n) => refs.knoepfe[n] === doc.activeElement);
       if (i < 0) return;
       let n = -1;

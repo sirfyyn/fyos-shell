@@ -252,6 +252,22 @@
     { beiWahl: (id) => wechsle(id), beiUmbenennen: (id, text) => umbenenne(id, text), beiArchivieren: (id, an) => archiviere(id, an), beiAnpinnen: (id, an) => pinne(id, an) }
   );
 
+  // --- Ansicht (ansicht.js): „einfach“ als Vorgabe, „Mehr zeigen“ holt alle Tafeln und Anzeigen zurück ---
+  const ansicht = FP.ansicht.createAnsicht(
+    { wurzel: $('app'), knopf: $('ansichtKnopf') },
+    {
+      speicher: (() => {
+        try {
+          return window.localStorage;
+        } catch (e) {
+          return null;
+        }
+      })(),
+      // steht gerade eine Tafel offen, die die einfache Ansicht nicht zeigt, geht es zurück zu den Sitzungen
+      beiWechsel: () => werkbank.zeige(werkbank.tafel),
+    }
+  );
+
   // --- Werkbank: Schiene der Leiste, Aufgabenliste des Agenten mit Streifen über der Eingabe, Läufe (Unteragenten, Befehle im Hintergrund) ---
   const werkbank = FP.werkbank.createWerkbank(
     {
@@ -281,6 +297,7 @@
         return g ? String(g.titel || '') : '';
       },
       beiStreifen: () => leisteUmschalten(true),
+      erlaubt: (name) => ansicht.erlaubt(name),
       // die Tafel „Änderungen“ liest beim Öffnen den Stand neu; „Dateien“ zieht nach, wenn der Agent inzwischen etwas getan hat
       beiTafel: (name) => {
         // der Git-Kasten liest mit: Änderungen außerhalb der Werkzeuge des Agenten (Editor, Terminal) zeigt er sonst nicht
@@ -746,8 +763,8 @@
         { name: 'Freigaben zeigen', zusatz: 'erlauben ablehnen Plan', wahl: () => freigaben.zeige(true) },
         { name: 'Einstellungen', zusatz: 'Runner Token lokal', rechts: '⌘,', wahl: () => einstellungenOeffnen() },
         { name: 'Seitenleiste ein- oder ausblenden', zusatz: 'Leiste', rechts: '⌘B', wahl: () => leisteUmschalten() },
-        // die Tafeln der Schiene, soweit der Runner sie anbietet (ihr Knopf steht da)
-        ...TAFEL_NAMEN.filter(([, , knopf]) => !$(knopf).hidden).map(([name, titel]) => ({
+        // die Tafeln der Schiene, soweit der Runner sie anbietet (ihr Knopf steht da) und die Ansicht sie zeigt
+        ...TAFEL_NAMEN.filter(([name, , knopf]) => !$(knopf).hidden && ansicht.erlaubt(name)).map(([name, titel]) => ({
           name: `Tafel ${titel}`,
           zusatz: 'Seitenleiste Schiene',
           wahl: () => {
@@ -756,6 +773,7 @@
             werkbank.zeige(name);
           },
         })),
+        { name: ansicht.art() === 'alles' ? 'Einfache Ansicht' : 'Mehr zeigen', zusatz: 'Ansicht Tafeln einfach alles Läufe Dateien Wissen Betrieb Konnektoren Töne', wahl: () => ansicht.umschalten() },
       ],
       sitzungen: () => [...listenDaten.sitzungen, ...listenDaten.weitere, ...listenDaten.archiv].map((z) => ({ id: z.id, titel: z.titel, ort: z.ordner, archiviert: z.archiviert, angepinnt: z.angepinnt })),
       beiSitzung: (id) => wechsle(id),

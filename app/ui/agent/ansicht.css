@@ -1,0 +1,27 @@
+/* Einfache Ansicht (ansicht.js): was nicht zum Kern gehört, ist ausgeblendet, bis man „Mehr zeigen“ wählt.
+   `!important`, weil die Module `hidden` selbst schalten und eigene display-Regeln haben. */
+.app[data-ansicht="einfach"] #schieneLaeufe,
+.app[data-ansicht="einfach"] #schieneDateien,
+.app[data-ansicht="einfach"] #schieneWissen,
+.app[data-ansicht="einfach"] #schieneBetrieb,
+.app[data-ansicht="einfach"] #schieneKonnektoren,
+.app[data-ansicht="einfach"] #tafelLaeufe,
+.app[data-ansicht="einfach"] #tafelDateien,
+.app[data-ansicht="einfach"] #tafelWissen,
+.app[data-ansicht="einfach"] #tafelBetrieb,
+.app[data-ansicht="einfach"] #tafelKonnektoren,
+.app[data-ansicht="einfach"] #browserKnopf,
+.app[data-ansicht="einfach"] #bericht,
+.app[data-ansicht="einfach"] #gitKasten,
+.app[data-ansicht="einfach"] #neuBaumLabel,
+.app[data-ansicht="einfach"] #tokens,
+.app[data-ansicht="einfach"] #kosten,
+.app[data-ansicht="einfach"] #anzeigeKnopf,
+.app[data-ansicht="einfach"] #tonKnopf {
+  display: none !important;
+}
+
+/* Der Knopf zum Wechseln steht leise neben den Einstellungen */
+.ansicht-knopf {
+  margin-left: 6px;
+}
